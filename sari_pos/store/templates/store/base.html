@@ -5,7 +5,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Sari-Sari Enterprise POS{% endblock %}</title>
 <style>
-:root{--navy:#172554;--blue:#2563eb;--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--page:#f1f5f9}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--page);color:var(--ink)}header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{color:#fff;font-size:18px;font-weight:800;text-decoration:none}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav a,nav button{color:#e2e8f0;text-decoration:none;background:transparent;border:0;font-size:14px;padding:8px 10px;border-radius:6px;cursor:pointer}nav a:hover,nav button:hover{background:#ffffff20;color:#fff}main{width:min(1200px,calc(100% - 32px));margin:26px auto}.messages{display:none}.alert-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);animation:alertFade .18s ease-out}.alert-modal{position:relative;width:min(440px,100%);max-height:min(80vh,560px);overflow:auto;background:#fff;border:1px solid rgba(226,232,240,.9);border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(15,23,42,.28);text-align:center;animation:alertPop .22s cubic-bezier(.2,.8,.2,1)}.alert-close{position:absolute;right:13px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:22px;cursor:pointer}.alert-icon{width:58px;height:58px;margin:2px auto 16px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:#dbeafe;color:#1d4ed8}.alert-item.success .alert-icon{background:#dcfce7;color:#15803d}.alert-item.error .alert-icon{background:#fee2e2;color:#b91c1c}.alert-item.warning .alert-icon{background:#fef3c7;color:#b45309}.alert-item.info .alert-icon{background:#dbeafe;color:#1d4ed8}.alert-title{margin:0 0 9px;font-size:21px;color:#0f172a}.alert-text{margin:0;color:#475569;font-size:15px;line-height:1.6;overflow-wrap:anywhere}.alert-actions{display:flex;justify-content:center;margin-top:24px}.alert-actions .btn{min-width:112px;padding:10px 20px;border-radius:9px}.alert-modal[hidden]{display:none}@keyframes alertFade{from{opacity:0}to{opacity:1}}@keyframes alertPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.alert-backdrop,.alert-modal{animation:none}}.btn{display:inline-block;border:0;border-radius:6px;padding:9px 13px;background:#e2e8f0;color:#1f2937;text-decoration:none;font-weight:600;cursor:pointer;font-size:14px}.btn.primary{background:var(--blue);color:#fff}.btn.danger{background:#dc2626;color:#fff}.btn.small{padding:6px 9px;font-size:12px}.panel,.checker,.receipt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 2px 8px #0f172a0a}h1,h2,h3{color:#0f172a}.muted{color:var(--muted)}table.simple{width:100%;border-collapse:collapse;background:#fff}table.simple th,table.simple td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}table.simple th{background:#f8fafc;color:#475569}input,select,textarea{font:inherit}.field{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}.form-grid{display:grid;gap:14px;max-width:560px}.form-grid label{display:block;font-weight:600;margin-bottom:6px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters .field{width:auto;min-width:150px}.pos-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}.products-panel,.cart-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}.search-bar{display:flex;gap:8px;margin-bottom:18px}.search-bar input{flex:1;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:6px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:8px;padding:13px}.card h3{margin:0 0 8px;font-size:16px}.price,.big-price{color:#1d4ed8;font-weight:800}.stock{color:var(--muted);font-size:13px}.cart-table{width:100%;border-collapse:collapse}.cart-table td{padding:8px 4px;border-bottom:1px solid var(--line)}.qty{width:58px;padding:5px}.right{text-align:right}.total-row,.change-row{display:flex;justify-content:space-between;padding:13px 0}.checkout-form{display:grid;gap:8px;margin:12px 0}.checkout-form input{padding:9px;border:1px solid #cbd5e1;border-radius:6px}.wide{width:100%;text-align:center}.receipt{max-width:500px;margin:auto}.r-line{display:flex;justify-content:space-between;padding:8px 0}@media(max-width:850px){.pos-layout{grid-template-columns:1fr}}@media(max-width:600px){header{align-items:flex-start}main{width:calc(100% - 20px);margin:14px auto}.search-bar{flex-wrap:wrap}.filters .field{min-width:120px}}
+:root{--navy:#172554;--blue:#2563eb;--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--page:#f1f5f9}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--page);color:var(--ink)}header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{color:#fff;font-size:18px;font-weight:800;text-decoration:none}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav a,nav button{color:#e2e8f0;text-decoration:none;background:transparent;border:0;font-size:14px;padding:8px 10px;border-radius:6px;cursor:pointer}nav a:hover,nav button:hover{background:#ffffff20;color:#fff}main{width:min(1200px,calc(100% - 32px));margin:26px auto}.messages{display:none}.alert-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);animation:alertFade .18s ease-out}.alert-modal{position:relative;width:min(440px,100%);max-height:min(80vh,560px);overflow:auto;background:#fff;border:1px solid rgba(226,232,240,.9);border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(15,23,42,.28);text-align:center;animation:alertPop .22s cubic-bezier(.2,.8,.2,1)}.alert-close{position:absolute;right:13px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:22px;cursor:pointer}.alert-icon{width:58px;height:58px;margin:2px auto 16px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:#dbeafe;color:#1d4ed8}.alert-item.success .alert-icon{background:#dcfce7;color:#15803d}.alert-item.error .alert-icon{background:#fee2e2;color:#b91c1c}.alert-item.warning .alert-icon{background:#fef3c7;color:#b45309}.alert-item.info .alert-icon{background:#dbeafe;color:#1d4ed8}.alert-title{margin:0 0 9px;font-size:21px;color:#0f172a}.alert-text{margin:0;color:#475569;font-size:15px;line-height:1.6;overflow-wrap:anywhere}.alert-actions{display:flex;justify-content:center;margin-top:24px}.alert-actions .btn{min-width:112px;padding:10px 20px;border-radius:9px}.confirm-backdrop{position:fixed;inset:0;z-index:2100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px)}.confirm-backdrop.is-open{display:flex;animation:alertFade .18s ease-out}.confirm-modal{position:relative;width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(15,23,42,.28);text-align:center;animation:alertPop .22s ease-out}.confirm-icon{width:58px;height:58px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#fef3c7;color:#b45309;font-size:27px;font-weight:800}.confirm-title{margin:0 0 9px;color:#0f172a;font-size:21px}.confirm-text{margin:0;color:#475569;font-size:15px;line-height:1.6}.confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:24px}.confirm-actions .btn{min-width:112px;padding:10px 18px;border-radius:9px}.btn.cancel{background:#f1f5f9;color:#334155}.alert-modal[hidden]{display:none}@keyframes alertFade{from{opacity:0}to{opacity:1}}@keyframes alertPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.alert-backdrop,.alert-modal{animation:none}}.btn{display:inline-block;border:0;border-radius:6px;padding:9px 13px;background:#e2e8f0;color:#1f2937;text-decoration:none;font-weight:600;cursor:pointer;font-size:14px}.btn.primary{background:var(--blue);color:#fff}.btn.danger{background:#dc2626;color:#fff}.btn.small{padding:6px 9px;font-size:12px}.panel,.checker,.receipt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 2px 8px #0f172a0a}h1,h2,h3{color:#0f172a}.muted{color:var(--muted)}table.simple{width:100%;border-collapse:collapse;background:#fff}table.simple th,table.simple td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}table.simple th{background:#f8fafc;color:#475569}input,select,textarea{font:inherit}.field{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}.form-grid{display:grid;gap:14px;max-width:560px}.form-grid label{display:block;font-weight:600;margin-bottom:6px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters .field{width:auto;min-width:150px}.pos-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}.products-panel,.cart-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}.search-bar{display:flex;gap:8px;margin-bottom:18px}.search-bar input{flex:1;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:6px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:8px;padding:13px}.card h3{margin:0 0 8px;font-size:16px}.price,.big-price{color:#1d4ed8;font-weight:800}.stock{color:var(--muted);font-size:13px}.cart-table{width:100%;border-collapse:collapse}.cart-table td{padding:8px 4px;border-bottom:1px solid var(--line)}.qty{width:58px;padding:5px}.right{text-align:right}.total-row,.change-row{display:flex;justify-content:space-between;padding:13px 0}.checkout-form{display:grid;gap:8px;margin:12px 0}.checkout-form input{padding:9px;border:1px solid #cbd5e1;border-radius:6px}.wide{width:100%;text-align:center}.receipt{max-width:500px;margin:auto}.r-line{display:flex;justify-content:space-between;padding:8px 0}@media(max-width:850px){.pos-layout{grid-template-columns:1fr}}@media(max-width:600px){header{align-items:flex-start}main{width:calc(100% - 20px);margin:14px auto}.search-bar{flex-wrap:wrap}.filters .field{min-width:120px}}
 </style>
 </head>
 <body>
@@ -14,6 +14,59 @@
 <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button type="submit">Log out</button></form>
 </nav></header>
 <main>{% block content %}{% endblock %}</main>
+<div class="confirm-backdrop" id="confirmBackdrop" aria-hidden="true">
+  <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmHeading" aria-describedby="confirmDescription">
+    <div class="confirm-icon" aria-hidden="true">!</div>
+    <h2 class="confirm-title" id="confirmHeading">Are you sure?</h2>
+    <p class="confirm-text" id="confirmDescription">Please confirm that you want to continue.</p>
+    <div class="confirm-actions">
+      <button class="btn cancel" type="button" id="cancelConfirm">Cancel</button>
+      <button class="btn danger" type="button" id="acceptConfirm">Yes, continue</button>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  const backdrop=document.getElementById('confirmBackdrop');
+  if(!backdrop)return;
+  const description=document.getElementById('confirmDescription');
+  const cancel=document.getElementById('cancelConfirm');
+  const accept=document.getElementById('acceptConfirm');
+  let pendingForm=null;
+  const close=()=>{
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden','true');
+    pendingForm=null;
+  };
+  document.addEventListener('submit',event=>{
+    const form=event.target;
+    if(!(form instanceof HTMLFormElement)||!form.hasAttribute('data-confirm'))return;
+    if(form.dataset.confirmed==='true'){
+      delete form.dataset.confirmed;
+      return;
+    }
+    event.preventDefault();
+    pendingForm=form;
+    description.textContent=form.getAttribute('data-confirm')||'Are you sure you want to continue?';
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden','false');
+    cancel.focus();
+  });
+  cancel.addEventListener('click',close);
+  backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});
+  accept.addEventListener('click',()=>{
+    if(!pendingForm)return;
+    const form=pendingForm;
+    close();
+    form.dataset.confirmed='true';
+    form.requestSubmit();
+  });
+  document.addEventListener('keydown',event=>{
+    if(!backdrop.classList.contains('is-open'))return;
+    if(event.key==='Escape'){event.preventDefault();close();}
+  });
+})();
+</script>
 {% if messages %}
 <div class="alert-backdrop" id="alertBackdrop">
   <section class="alert-modal" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="alertHeading" aria-describedby="alertDescription">
