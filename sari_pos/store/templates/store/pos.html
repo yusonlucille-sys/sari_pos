@@ -1,5 +1,36 @@
 {% extends 'store/base.html' %}
 {% block content %}
+<section class="inventory-overview" aria-label="Inventory overview">
+  <div class="overview-card">
+    <div class="overview-icon products-icon">▦</div>
+    <div><p class="overview-label">Total Active Products</p><strong class="overview-value">{{ total_products }}</strong><p class="overview-note">Products available in your catalog</p></div>
+  </div>
+  <div class="overview-card shortage-overview {% if shortage_count %}has-shortage{% endif %}">
+    <div class="overview-icon shortage-icon">!</div>
+    <div class="overview-content">
+      <p class="overview-label">Out of Stock</p>
+      <strong class="overview-value">{{ shortage_count }}</strong>
+      <p class="overview-note">{% if shortage_count %}Products that need restocking{% else %}All active products have stock{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% if shortage_count %}
+<section class="shortage-panel" aria-labelledby="shortageTitle">
+  <div class="shortage-heading">
+    <div><h2 id="shortageTitle">⚠ Stock Shortage Alert</h2><p class="muted">These active products currently have zero stock.</p></div>
+    <span class="shortage-count">{{ shortage_count }} item{% if shortage_count != 1 %}s{% endif %}</span>
+  </div>
+  <div class="shortage-list">
+    {% for product in shortage_products %}
+      <div class="shortage-item">
+        <div><strong>{{ product.name }}</strong><small>{{ product.category.name|default:"Uncategorized" }}</small></div>
+        <span class="out-stock">Out of stock</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <div class="pos-layout">
 
   <section class="products-panel">
