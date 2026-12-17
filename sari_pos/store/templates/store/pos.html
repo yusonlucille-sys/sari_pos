@@ -4,8 +4,15 @@
 
   <section class="products-panel">
     <form method="get" class="search-bar">
-      <input type="text" name="q" value="{{ q }}" placeholder="Search item…" autofocus>
-      <button class="btn">Search</button>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search item…" aria-label="Search products">
+      <select class="field" name="category" aria-label="Filter products by category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn primary" type="submit">Search</button>
+      {% if q or selected_category %}<a class="btn ghost" href="{% url 'pos' %}">Reset</a>{% endif %}
       <a class="btn ghost" href="{% url 'price_checker' %}">Price Checker</a>
     </form>
 
