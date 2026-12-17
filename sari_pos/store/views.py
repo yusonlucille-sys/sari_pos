@@ -55,10 +55,15 @@ def pos(request):
     if category_id:
         products = products.filter(category_id=category_id)
     items, total = _cart_items(request)
+    active_products = Product.objects.filter(is_active=True)
+    shortage_products = active_products.filter(stock=0).select_related("category")
     return render(request, "store/pos.html", {
         "products": products, "categories": Category.objects.all(),
         "q": query, "selected_category": category_id,
         "items": items, "total": total,
+        "total_products": active_products.count(),
+        "shortage_products": shortage_products,
+        "shortage_count": shortage_products.count(),
     })
 
 
