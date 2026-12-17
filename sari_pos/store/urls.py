@@ -3,7 +3,7 @@ from . import views
 
 urlpatterns = [
     path("", views.pos, name="pos"),
-    path("login/", views.instant_login, name="login"),
+    path("login/", views.login_page, name="login"),
     path("instant-login/", views.instant_login, name="instant_login"),
     path("logout/", views.logout_view, name="logout"),
     path("add-to-cart/<int:pk>/", views.add_to_cart, name="add_to_cart"),

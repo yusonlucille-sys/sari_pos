@@ -280,6 +280,12 @@ def delete_category(request, pk):
     return redirect("category_list")
 
 
+def login_page(request):
+    if request.user.is_authenticated:
+        return redirect("pos")
+    return render(request, "store/login.html")
+
+
 def instant_login(request):
     user, _ = User.objects.get_or_create(username="pos_admin", defaults={"is_staff": True, "is_superuser": True})
     user.backend = "django.contrib.auth.backends.ModelBackend"
