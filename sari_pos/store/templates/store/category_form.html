@@ -1,0 +1,10 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ action }} Category | Sari-Sari POS{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:600px;margin:auto"><div class="toolbar"><h1 style="margin:0">{{ action }} Category</h1><a class="btn" href="{% url 'category_list' %}">Back to Categories</a></div>
+<form method="post" class="form-grid">{% csrf_token %}
+<div><label for="name">Category name</label><input class="field" id="name" name="name" maxlength="80" required value="{{ category.name|default:'' }}"></div>
+<div><label for="description">Description (optional)</label><textarea class="field" id="description" name="description" rows="3">{{ category.description|default:'' }}</textarea></div>
+<div class="actions"><button class="btn primary" type="submit">Save Category</button><a class="btn" href="{% url 'category_list' %}">Cancel</a></div>
+</form></div>
+{% endblock %}

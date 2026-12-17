@@ -1,36 +1,14 @@
 {% extends 'store/base.html' %}
-{% block title %}{{ action }} Product{% endblock %}
+{% block title %}{{ action }} Product | Sari-Sari POS{% endblock %}
 {% block content %}
-<div class="checker" style="max-width: 500px;">
-  <h2>{{ action }} Product</h2>
-  
-  <form method="post" style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
-    {% csrf_token %}
-    
-    <div>
-      <label style="display: block; margin-bottom: 5px; font-weight: 500;">Product Name</label>
-      <input type="text" name="name" value="{{ product.name }}" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-    </div>
-
-    <div>
-      <label style="display: block; margin-bottom: 5px; font-weight: 500;">Price (₱)</label>
-      <input type="number" step="0.01" name="price" value="{{ product.price }}" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-    </div>
-
-    <div>
-      <label style="display: block; margin-bottom: 5px; font-weight: 500;">Stock Quantity</label>
-      <input type="number" name="stock" value="{{ product.stock|default:0 }}" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-    </div>
-
-    <div>
-      <label style="display: block; margin-bottom: 5px; font-weight: 500;">Unit (e.g. pcs, bottle, pack)</label>
-      <input type="text" name="unit" value="{{ product.unit|default:'pcs' }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-    </div>
-
-    <div style="display: flex; gap: 10px; margin-top: 10px;">
-      <button type="submit" class="btn primary" style="flex: 1; padding: 10px;">Save Product</button>
-      <a href="{% url 'pos' %}" class="btn ghost" style="flex: 1; text-align: center; padding: 10px; text-decoration: none;">Cancel</a>
-    </div>
-  </form>
-</div>
+<div class="panel" style="max-width:650px;margin:auto">
+<div class="toolbar"><h1 style="margin:0">{{ action }} Product</h1><a class="btn" href="{% url 'product_list' %}">Back to Products</a></div>
+<form method="post" class="form-grid">{% csrf_token %}
+<div><label for="name">Product name</label><input class="field" id="name" name="name" maxlength="120" required value="{{ form_data.name|default:product.name }}"></div>
+<div><label for="category">Category</label><select class="field" id="category" name="category"><option value="">Uncategorized</option>{% for category in categories %}<option value="{{ category.id }}" {% if form_data.category == category.id|stringformat:"s" or product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+<div><label for="price">Price (₱)</label><input class="field" id="price" type="number" name="price" min="0.01" step="0.01" required value="{{ form_data.price|default:product.price }}"></div>
+<div><label for="stock">Stock quantity</label><input class="field" id="stock" type="number" name="stock" min="0" step="1" required value="{{ form_data.stock|default:product.stock|default:0 }}"></div>
+<div><label for="unit">Unit (pc, bottle, pack, etc.)</label><input class="field" id="unit" name="unit" maxlength="20" value="{{ form_data.unit|default:product.unit|default:'pc' }}"></div>
+<div class="actions"><button class="btn primary" type="submit">Save Product</button><a class="btn" href="{% url 'product_list' %}">Cancel</a></div>
+</form></div>
 {% endblock %}
