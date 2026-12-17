@@ -48,11 +48,18 @@ def pos(request):
         user.backend = "django.contrib.auth.backends.ModelBackend"
         login(request, user)
     query = request.GET.get("q", "").strip()
-    products = Product.objects.filter(is_active=True)
+    category_id = request.GET.get("category", "").strip()
+    products = Product.objects.filter(is_active=True).select_related("category")
     if query:
         products = products.filter(name__icontains=query)
+    if category_id:
+        products = products.filter(category_id=category_id)
     items, total = _cart_items(request)
-    return render(request, "store/pos.html", {"products": products, "q": query, "items": items, "total": total})
+    return render(request, "store/pos.html", {
+        "products": products, "categories": Category.objects.all(),
+        "q": query, "selected_category": category_id,
+        "items": items, "total": total,
+    })
 
 
 @require_POST
