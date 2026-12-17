@@ -9,7 +9,7 @@
 <button class="btn primary" type="submit">Filter</button><a class="btn" href="{% url 'product_list' %}">Reset</a>
 </form>
 <div class="panel" style="overflow-x:auto"><table class="simple"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-{% for product in products %}<tr><td><strong>{{ product.name }}</strong></td><td>{{ product.category.name|default:"Uncategorized" }}</td><td>₱{{ product.price }}</td><td>{{ product.stock }} {{ product.unit }}</td><td>{% if product.is_active %}Active{% else %}Archived{% endif %}</td><td><div class="actions"><a class="btn small" href="{% url 'edit_product' product.id %}">Edit</a><form method="post" action="{% url 'delete_product' product.id %}" onsubmit="return confirm('Delete or archive this product?');">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form></div></td></tr>
+{% for product in products %}<tr><td><strong>{{ product.name }}</strong></td><td>{{ product.category.name|default:"Uncategorized" }}</td><td>₱{{ product.price }}</td><td>{{ product.stock }} {{ product.unit }}</td><td>{% if product.is_active %}Active{% else %}Archived{% endif %}</td><td><div class="actions"><a class="btn small" href="{% url 'edit_product' product.id %}">Edit</a><form method="post" action="{% url 'delete_product' product.id %}" data-confirm="Delete or archive this product? Products with sales history will be archived instead.">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form></div></td></tr>
 {% empty %}<tr><td colspan="6" class="muted">No products found.</td></tr>{% endfor %}
 </tbody></table></div>
 {% endblock %}
