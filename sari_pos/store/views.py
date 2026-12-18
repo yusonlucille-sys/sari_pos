@@ -7,6 +7,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Value
 from django.db.models.functions import Greatest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .models import Category, Product, Sale, SaleItem
@@ -204,6 +206,8 @@ def _save_product(request, product=None):
     return False
 
 
+@ensure_csrf_cookie
+@never_cache
 def add_product(request):
     if request.method == "POST":
         if _save_product(request):
@@ -212,6 +216,8 @@ def add_product(request):
     return render(request, "store/product_form.html", _product_form_context())
 
 
+@ensure_csrf_cookie
+@never_cache
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     if request.method == "POST":
