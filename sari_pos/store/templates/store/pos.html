@@ -1,5 +1,12 @@
 {% extends 'store/base.html' %}
 {% block content %}
+
+<style>
+  .smart-search-suggestions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 14px; }
+  #smartSearchStatus { margin:8px 0; font-size:13px; }
+  #voiceSearchButton:disabled { opacity:.6; cursor:wait; }
+</style>
+
 <section class="inventory-overview" aria-label="Inventory overview">
   <div class="overview-card">
     <div class="overview-icon products-icon">▦</div>
@@ -34,22 +41,26 @@
 <div class="pos-layout">
 
   <section class="products-panel">
-    <form method="get" class="search-bar">
-      <input type="text" name="q" value="{{ q }}" placeholder="Search item…" aria-label="Search products">
-      <select class="field" name="category" aria-label="Filter products by category">
+    <form method="get" class="search-bar" id="smartSearchForm">
+      <input id="productSearchInput" type="search" name="q" value="{{ q }}" placeholder="Search products in English, Filipino, or Bisaya…" aria-label="Search products">
+      <select class="field" id="productCategoryFilter" name="category" aria-label="Filter products by category">
         <option value="">All categories</option>
         {% for category in categories %}
           <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
         {% endfor %}
       </select>
       <button class="btn primary" type="submit">Search</button>
+      <button class="btn ghost" type="button" id="voiceSearchButton" aria-label="Search by voice">🎙 Voice</button>
+      <button class="btn ghost" type="button" id="readResultsButton" aria-label="Read matching products aloud">🔊 Read results</button>
       {% if q or selected_category %}<a class="btn ghost" href="{% url 'pos' %}">Reset</a>{% endif %}
       <a class="btn ghost" href="{% url 'price_checker' %}">Price Checker</a>
     </form>
+    <p id="smartSearchStatus" class="muted" role="status" aria-live="polite">Search by product name, nickname, or phrase.</p>
+    <div id="smartSearchSuggestions" class="smart-search-suggestions" aria-live="polite"></div>
 
-    <div class="grid">
+    <div class="grid" id="productGrid">
       {% for p in products %}
-        <div class="card">
+        <div class="card" data-product-id="{{ p.id }}" data-product-name="{{ p.name|escape }}" data-price="{{ p.price|floatformat:2 }}" data-unit="{{ p.unit|escape }}">
           <h3>{{ p.name }}</h3>
           <p class="price">₱{{ p.price }}</p>
           <p class="stock">Stock: {{ p.stock }} {{ p.unit }}</p>
@@ -60,8 +71,9 @@
           </form>
         </div>
       {% empty %}
-        <p class="muted">No items found.</p>
+        <p class="muted">No products have been added yet.</p>
       {% endfor %}
+      <p id="noProductsMessage" class="muted" hidden>No matching products found. Try another word or check the suggestions.</p>
     </div>
   </section>
 
@@ -119,6 +131,136 @@
 </div>
 
 <script>
+  const searchForm = document.getElementById('smartSearchForm');
+  const searchInput = document.getElementById('productSearchInput');
+  const categoryFilter = document.getElementById('productCategoryFilter');
+  const productCards = Array.from(document.querySelectorAll('#productGrid [data-product-id]'));
+  const noProductsMessage = document.getElementById('noProductsMessage');
+  const searchStatus = document.getElementById('smartSearchStatus');
+  const suggestionsBox = document.getElementById('smartSearchSuggestions');
+  const searchEndpoint = "{% url 'smart_product_search' %}";
+  let speakAfterSearch = false;
+
+  function getCookie(name) {
+    const entry = document.cookie.split('; ').find(row => row.startsWith(name + '='));
+    return entry ? decodeURIComponent(entry.split('=').slice(1).join('=')) : '';
+  }
+
+  function showProductIds(ids) {
+    const visible = new Set(ids.map(String));
+    let count = 0;
+    productCards.forEach(card => {
+      const show = visible.has(card.dataset.productId);
+      card.style.display = show ? '' : 'none';
+      if (show) count += 1;
+    });
+    noProductsMessage.hidden = count > 0;
+    return count;
+  }
+
+  function speakVisibleProducts() {
+    if (!('speechSynthesis' in window)) {
+      searchStatus.textContent = 'Speech playback is not supported in this browser.';
+      return;
+    }
+    const visibleCards = productCards.filter(card => card.style.display !== 'none').slice(0, 8);
+    if (!visibleCards.length) return;
+    const spoken = visibleCards.map(card =>
+      card.dataset.productName + ', ' + Number(card.dataset.price).toFixed(2) + ' pesos per ' + card.dataset.unit
+    ).join('. ');
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(spoken));
+  }
+
+  async function runSmartSearch() {
+    const query = searchInput.value.trim();
+    suggestionsBox.replaceChildren();
+    if (!query) {
+      showProductIds(productCards.map(card => card.dataset.productId));
+      searchStatus.textContent = 'Showing all products.';
+      return;
+    }
+    searchStatus.textContent = 'Searching your product catalog…';
+    try {
+      const response = await fetch(searchEndpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({query: query, category: categoryFilter.value})
+      });
+      if (!response.ok) throw new Error('Search request failed.');
+      const data = await response.json();
+      const count = showProductIds(data.ids || []);
+      searchStatus.textContent = count
+        ? count + ' matching product' + (count === 1 ? '' : 's') + (data.source === 'gemini' ? ' found with AI search.' : ' found with smart matching.')
+        : 'No exact match found.';
+      (data.suggestions || []).forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn ghost tiny';
+        button.textContent = item.name;
+        button.addEventListener('click', () => {
+          searchInput.value = item.name;
+          showProductIds([item.id]);
+          searchStatus.textContent = 'Showing suggested product: ' + item.name;
+          suggestionsBox.replaceChildren();
+        });
+        suggestionsBox.appendChild(button);
+      });
+      if (!count && data.suggestions && data.suggestions.length) {
+        const label = document.createElement('strong');
+        label.textContent = 'Did you mean? ';
+        suggestionsBox.prepend(label);
+      }
+      if (speakAfterSearch) speakVisibleProducts();
+    } catch (error) {
+      searchStatus.textContent = 'Could not search right now. Please try again.';
+    } finally {
+      speakAfterSearch = false;
+    }
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener('submit', event => {
+      event.preventDefault();
+      runSmartSearch();
+    });
+    categoryFilter.addEventListener('change', runSmartSearch);
+    if (searchInput.value.trim()) runSmartSearch();
+  }
+
+  const voiceButton = document.getElementById('voiceSearchButton');
+  if (voiceButton) {
+    voiceButton.addEventListener('click', () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        searchStatus.textContent = 'Voice search is not supported in this browser. Try Chrome.';
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'fil-PH';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      voiceButton.disabled = true;
+      searchStatus.textContent = 'Listening… Speak a product name or phrase.';
+      recognition.onresult = event => {
+        searchInput.value = event.results[0][0].transcript;
+        speakAfterSearch = true;
+        runSmartSearch();
+      };
+      recognition.onerror = () => {
+        searchStatus.textContent = 'Voice search could not understand that. Please try again.';
+      };
+      recognition.onend = () => { voiceButton.disabled = false; };
+      recognition.start();
+    });
+  }
+
+  document.getElementById('readResultsButton')?.addEventListener('click', speakVisibleProducts);
+
   const TOTAL = parseFloat("{{ total|floatformat:2 }}") || 0;
   const cashEl = document.getElementById('cash');
   const changeEl = document.getElementById('change');
