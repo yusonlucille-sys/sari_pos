@@ -26,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ------------------------------------------------------------------
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me-in-production")
 
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     h for h in os.environ.get(
@@ -36,11 +36,19 @@ ALLOWED_HOSTS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    o for o in os.environ.get(
+    o.strip() for o in os.environ.get(
         "CSRF_TRUSTED_ORIGINS", "https://*.onrender.com"
     ).split(",")
-    if o
+    if o.strip()
 ]
+
+# Render terminates HTTPS at its proxy; preserve the original request scheme.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_USE_SESSIONS = False
 # Application definition
 
 INSTALLED_APPS = [
