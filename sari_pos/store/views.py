@@ -1,4 +1,8 @@
 from decimal import Decimal, InvalidOperation
+import difflib
+import json
+import os
+import re
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -7,6 +11,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Value
 from django.db.models.functions import Greatest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -52,8 +57,8 @@ def pos(request):
     query = request.GET.get("q", "").strip()
     category_id = request.GET.get("category", "").strip()
     products = Product.objects.filter(is_active=True).select_related("category")
-    if query:
-        products = products.filter(name__icontains=query)
+    # Search is handled asynchronously so natural-language queries can use Gemini.
+    # Keep the catalog available in the page for instant client-side filtering.
     if category_id:
         products = products.filter(category_id=category_id)
     items, total = _cart_items(request)
@@ -66,6 +71,148 @@ def pos(request):
         "total_products": active_products.count(),
         "shortage_products": shortage_products,
         "shortage_count": shortage_products.count(),
+    })
+
+
+_SEARCH_ALIASES = {
+    "pang kape": ("coffee", "nescafe", "kopiko", "great taste"),
+    "kape": ("coffee", "nescafe", "kopiko", "great taste"),
+    "bugas": ("rice",), "kan on": ("rice",), "humay": ("rice",),
+    "asukal": ("sugar",), "tubig": ("water",), "gatas": ("milk",),
+    "itlog": ("egg",), "sabon": ("soap",), "panglaba": ("detergent", "laundry"),
+    "mantika": ("oil",), "asin": ("salt",), "tinapay": ("bread",),
+    "pandesal": ("bread",), "suka": ("vinegar",), "toyo": ("soy sauce",),
+    "panghugas": ("dishwashing", "dish soap"), "panglinis": ("cleaner",),
+    "posporo": ("matches",), "kandila": ("candle",),
+}
+
+
+def _normalise_search_text(value):
+    value = (value or "").lower().replace("-", " ")
+    return " ".join(re.sub(r"[^a-z0-9\\s]", " ", value).split())
+
+
+def _local_product_matches(query, catalog):
+    normalized = _normalise_search_text(query)
+    expanded = [normalized]
+    for phrase, aliases in _SEARCH_ALIASES.items():
+        if phrase in normalized:
+            expanded.extend(aliases)
+
+    scored = []
+    query_tokens = set(" ".join(expanded).split())
+    for product in catalog:
+        name = _normalise_search_text(product["name"])
+        category = _normalise_search_text(product["category"])
+        combined = f"{name} {category}"
+        score = 0.0
+        if normalized and normalized in name:
+            score = 1.0
+        elif any(alias in combined for alias in expanded[1:]):
+            score = 0.94
+        else:
+            name_tokens = set(combined.split())
+            overlap = len(query_tokens & name_tokens)
+            if overlap:
+                score = 0.55 + min(0.3, overlap / max(len(query_tokens), 1) * 0.3)
+            score = max(score, difflib.SequenceMatcher(None, normalized, name).ratio() * 0.72)
+            if len(query_tokens) > 1:
+                score = max(score, difflib.SequenceMatcher(
+                    None, " ".join(sorted(query_tokens)), name
+                ).ratio() * 0.65)
+        if score >= 0.28:
+            scored.append((score, product))
+    scored.sort(key=lambda item: (-item[0], item[1]["name"].lower()))
+    matches = [item[1] for item in scored[:12]]
+    suggestions = [item[1] for item in scored[12:17]]
+    if not matches and scored:
+        suggestions = [item[1] for item in scored[:5]]
+    return matches, suggestions
+
+
+@require_POST
+def smart_product_search(request):
+    """Find catalog products from English, Filipino, Cebuano, or misspelled queries."""
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid search request."}, status=400)
+
+    query = (payload.get("query") or "").strip()[:120]
+    category_id = str(payload.get("category") or "").strip()
+    if not query:
+        return JsonResponse({"ids": [], "suggestions": [], "source": "local"})
+
+    products_qs = Product.objects.filter(is_active=True).select_related("category")
+    if category_id.isdigit():
+        products_qs = products_qs.filter(category_id=int(category_id))
+    catalog = [
+        {"id": p.id, "name": p.name, "category": p.category.name if p.category else ""}
+        for p in products_qs.order_by("name")[:500]
+    ]
+    if not catalog:
+        return JsonResponse({"ids": [], "suggestions": [], "source": "local"})
+
+    matched, suggested = _local_product_matches(query, catalog)
+    source = "local"
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
+    if api_key:
+        try:
+            from google import genai
+
+            schema = {
+                "type": "OBJECT",
+                "properties": {
+                    "matched_ids": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+                    "suggested_ids": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+                },
+                "required": ["matched_ids", "suggested_ids"],
+            }
+            prompt = (
+                "You are a multilingual product finder for a Philippine sari-sari store. "
+                "Understand English, Filipino/Tagalog, Cebuano/Bisaya, informal phrases, "
+                "phonetic spellings, and misspellings. Match the customer's query to ONLY "
+                "the products in the supplied catalog. For example, 'pang kape' can mean "
+                "coffee. Never invent products or IDs. Return the best matching product "
+                "IDs, ordered by relevance, and up to five plausible alternatives if the "
+                "match is uncertain. Do not infer or change prices or stock.\n"
+                f"Customer query: {query}\n"
+                f"Catalog: {json.dumps(catalog, ensure_ascii=False)}"
+            )
+            client = genai.Client(api_key=api_key)
+            response = client.models.generate_content(
+                model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+                contents=prompt,
+                config={
+                    "temperature": 0.1,
+                    "response_mime_type": "application/json",
+                    "response_schema": schema,
+                },
+            )
+            result = json.loads(response.text or "{}")
+            valid_ids = {item["id"] for item in catalog}
+            match_ids = [
+                int(value) for value in result.get("matched_ids", [])
+                if str(value).isdigit() and int(value) in valid_ids
+            ][:12]
+            suggestion_ids = [
+                int(value) for value in result.get("suggested_ids", [])
+                if str(value).isdigit() and int(value) in valid_ids and int(value) not in match_ids
+            ][:5]
+            by_id = {item["id"]: item for item in catalog}
+            if match_ids:
+                matched = [by_id[value] for value in match_ids]
+                suggested = [by_id[value] for value in suggestion_ids]
+                source = "gemini"
+        except Exception:
+            # Keep product search usable if the free API quota is reached or unavailable.
+            pass
+
+    return JsonResponse({
+        "ids": [item["id"] for item in matched],
+        "suggestions": [{"id": item["id"], "name": item["name"]} for item in suggested[:5]],
+        "source": source,
     })
 
 
